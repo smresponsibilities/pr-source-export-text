@@ -1,3 +1,4 @@
+
 name: Build filtered bundles
 
 on:
@@ -114,92 +115,92 @@ jobs:
           ANDROID_DIFFS = ['app/src/androidTest/java/com/androidmocks/app', 'app/src/main/java/com/androidmocks/app', 'app/src/test', 'scripts', 'app/build.gradle.kts', 'build.gradle.kts', 'settings.gradle.kts']
           
 
-SPECS = [
-  {
-    'out': '1_OmniScrobbler_PR80_filtered.txt', 'repo': 'omniscrobbler', 'pr': 80,
-    'title': 'OmniScrobbler PR #80 | Firefox 140 + Ubuntu Chromium reload + visual gate',
-    'base': '8fe151e1ca0899e506669f928a937eef005f5be5',
-    'head': '8f915a44896f2e92b5e391085d5962324d8532bc',
-    'log': 'omniscrobbler.log', 'files': OMNI_FILES, 'diffs': OMNI_DIFFS,
-    'file_cap': 5000, 'diff_cap': 8000,
-    'meta': '''CI status at head 8f915a44 (public GitHub API, captured 2026-12-28):
-- FAIL Production Firefox UI / Ubuntu | job 161918047066 | run 52350917691 | step 24 Exact Firefox ZIP on stock Firefox 140.0 ESR (selenium TimeoutException 'first-play-on-open-tab'; Firefox BFCache first-play-on-open-tab: events=0 durableSessions=0 arbitrationSessions=missing; expected 1 History entries). Artifact hosted-firefox-ui-...(5,098,441 bytes).
-- PASS Exact installed Firefox consent and local data / Ubuntu (modern Firefox) | job 161918047544 | run 52350917691. Artifacts hosted-firefox-exact-flows-...(96,454); hosted-acceptance-windows-2025 (49,762,307; job 161918047573 PASS).
-- FAIL Production extension / ubuntu-24.04 | job 161918047663 | run 52350917691 | step 15 Chromium reloads an exact ZIP without dropping the open player. Artifact hosted-acceptance-ubuntu-24.04-...(58,730,776).
-- FAIL visual | job 161918046579 | run 52350917642 | step 10 Compare all options screens and popup. Artifact visual-regression-...(7,610,803).
-- PASS Capture to History / firefox | job 161918047187 | run 52350917714 (artifact installed-capture-firefox 168,650).
-NB: built Firefox manifest.json inside the artifacts is not included (artifact download needs auth); manifest source files are included at head.'''
-  },
-  {
-    'out': '2_Clickless_PR43_filtered.txt', 'repo': 'clickless', 'pr': 43,
-    'title': 'Clickless PR #43 | Cold Windows Discover + 02f20be',
-    'base': 'ce8e7c08db682626e3e8d6063142f56cbe87f14b',
-    'head': '02f20bec0349315294ac37a5ea3c8b09825bed28',
-    'log': 'clickless.log', 'files': CLICKLESS_FILES, 'diffs': CLICKLESS_DIFFS,
-    'file_cap': 5000, 'diff_cap': 8000,
-    'meta': '''CI status at head 02f20bec (public GitHub API, captured 2026-12-28):
-- FAIL Windows / native 50-control Discover timing | job 161905783995 (check 161914683496) | run 52347244865 | step 5 Run native Discover and enforce the exact timing receipt; step 6 Retain complete or first-failure Discover evidence PASS. Log below.
-- Newer run at the same head: run 52349838353 (ci): build-test (ubuntu-24.04) PASS; build-test (macos-latest) cancelled; build-test (macos-15-intel) and build-test (windows-latest) in_progress at capture; Blocking RustSec audit FAIL (check 161914356468); Preflight core/workspace, fmt, Windows fixture/semantic PASS.
-- HEAD 02f20bec0349315294ac37a5ea3c8b09825bed28 == the requested 'git show 02f20be' commit.'''
-  },
-  {
-    'out': '3_AndroidMocks_PR8_filtered.txt', 'repo': 'androidmocks', 'pr': 8,
-    'title': 'AndroidMocks PR #8 | Receipt footer + rotation/tamper + page sizes',
-    'base': '4daa8a4a04b10ebe462842f0e45587d75cce98b9',
-    'head': 'd62aaa26931f1d2180dea0891a1bf5fcbac1bbdd',
-    'log': 'androidmocks.log', 'files': ANDROID_FILES, 'diffs': ANDROID_DIFFS,
-    'file_cap': 5000, 'diff_cap': 8000,
-    'meta': '''CI status at head d62aaa26 (run 52350784379 'Studio fast build', 2026-12-28):
-- FAIL candidate-native / build (26, 4096) | job 161928106476 | step 11 Run native acceptance for this event. Artifact emulator-api-26-diagnostics (2,843,272 bytes).
-- FAIL candidate-native / build (36, 4096) | job 161928106619 | step 11. Artifact emulator-api-36-diagnostics (6,119,472 bytes).
-- FAIL candidate-native / build (36, 16384) | job 161928106574 | step 11. Artifact emulator-api-36-16k-diagnostics (6,273,301 bytes).
-- PASS fast build (36) check 161924883606; PASS validate 161917591503.
-All three jobs fail the same two StudioIntegrationTest cases: recoveryCopyConfirmedBeforeRotationStaysReviewableWhileItsWriteIsPending and explicitRecoveryCopyOpensFromTheRealReceiptWithoutSavingTheBlockedSource (AssertionError: Compact Studio state 'studio_project_recovery_copy' did not expose the expected visible label; StudioIntegrationTest.kt:1452-1453). Tests run: 23, Failures: 2 per job.
-NB: raw receipt JSON/binary files live in the emulator diagnostics artifacts (auth to download); the log excerpts below contain the failing receipt/JSON output and the expected/actual page-size lines.'''
-  },
-]
+          SPECS = [
+            {
+              'out': '1_OmniScrobbler_PR80_filtered.txt', 'repo': 'omniscrobbler', 'pr': 80,
+              'title': 'OmniScrobbler PR #80 | Firefox 140 + Ubuntu Chromium reload + visual gate',
+              'base': '8fe151e1ca0899e506669f928a937eef005f5be5',
+              'head': '8f915a44896f2e92b5e391085d5962324d8532bc',
+              'log': 'omniscrobbler.log', 'files': OMNI_FILES, 'diffs': OMNI_DIFFS,
+              'file_cap': 5000, 'diff_cap': 8000,
+              'meta': '''CI status at head 8f915a44 (public GitHub API, captured 2026-12-28):
+          - FAIL Production Firefox UI / Ubuntu | job 161918047066 | run 52350917691 | step 24 Exact Firefox ZIP on stock Firefox 140.0 ESR (selenium TimeoutException 'first-play-on-open-tab'; Firefox BFCache first-play-on-open-tab: events=0 durableSessions=0 arbitrationSessions=missing; expected 1 History entries). Artifact hosted-firefox-ui-...(5,098,441 bytes).
+          - PASS Exact installed Firefox consent and local data / Ubuntu (modern Firefox) | job 161918047544 | run 52350917691. Artifacts hosted-firefox-exact-flows-...(96,454); hosted-acceptance-windows-2025 (49,762,307; job 161918047573 PASS).
+          - FAIL Production extension / ubuntu-24.04 | job 161918047663 | run 52350917691 | step 15 Chromium reloads an exact ZIP without dropping the open player. Artifact hosted-acceptance-ubuntu-24.04-...(58,730,776).
+          - FAIL visual | job 161918046579 | run 52350917642 | step 10 Compare all options screens and popup. Artifact visual-regression-...(7,610,803).
+          - PASS Capture to History / firefox | job 161918047187 | run 52350917714 (artifact installed-capture-firefox 168,650).
+          NB: built Firefox manifest.json inside the artifacts is not included (artifact download needs auth); manifest source files are included at head.'''
+            },
+            {
+              'out': '2_Clickless_PR43_filtered.txt', 'repo': 'clickless', 'pr': 43,
+              'title': 'Clickless PR #43 | Cold Windows Discover + 02f20be',
+              'base': 'ce8e7c08db682626e3e8d6063142f56cbe87f14b',
+              'head': '02f20bec0349315294ac37a5ea3c8b09825bed28',
+              'log': 'clickless.log', 'files': CLICKLESS_FILES, 'diffs': CLICKLESS_DIFFS,
+              'file_cap': 5000, 'diff_cap': 8000,
+              'meta': '''CI status at head 02f20bec (public GitHub API, captured 2026-12-28):
+          - FAIL Windows / native 50-control Discover timing | job 161905783995 (check 161914683496) | run 52347244865 | step 5 Run native Discover and enforce the exact timing receipt; step 6 Retain complete or first-failure Discover evidence PASS. Log below.
+          - Newer run at the same head: run 52349838353 (ci): build-test (ubuntu-24.04) PASS; build-test (macos-latest) cancelled; build-test (macos-15-intel) and build-test (windows-latest) in_progress at capture; Blocking RustSec audit FAIL (check 161914356468); Preflight core/workspace, fmt, Windows fixture/semantic PASS.
+          - HEAD 02f20bec0349315294ac37a5ea3c8b09825bed28 == the requested 'git show 02f20be' commit.'''
+            },
+            {
+              'out': '3_AndroidMocks_PR8_filtered.txt', 'repo': 'androidmocks', 'pr': 8,
+              'title': 'AndroidMocks PR #8 | Receipt footer + rotation/tamper + page sizes',
+              'base': '4daa8a4a04b10ebe462842f0e45587d75cce98b9',
+              'head': 'd62aaa26931f1d2180dea0891a1bf5fcbac1bbdd',
+              'log': 'androidmocks.log', 'files': ANDROID_FILES, 'diffs': ANDROID_DIFFS,
+              'file_cap': 5000, 'diff_cap': 8000,
+              'meta': '''CI status at head d62aaa26 (run 52350784379 'Studio fast build', 2026-12-28):
+          - FAIL candidate-native / build (26, 4096) | job 161928106476 | step 11 Run native acceptance for this event. Artifact emulator-api-26-diagnostics (2,843,272 bytes).
+          - FAIL candidate-native / build (36, 4096) | job 161928106619 | step 11. Artifact emulator-api-36-diagnostics (6,119,472 bytes).
+          - FAIL candidate-native / build (36, 16384) | job 161928106574 | step 11. Artifact emulator-api-36-16k-diagnostics (6,273,301 bytes).
+          - PASS fast build (36) check 161924883606; PASS validate 161917591503.
+          All three jobs fail the same two StudioIntegrationTest cases: recoveryCopyConfirmedBeforeRotationStaysReviewableWhileItsWriteIsPending and explicitRecoveryCopyOpensFromTheRealReceiptWithoutSavingTheBlockedSource (AssertionError: Compact Studio state 'studio_project_recovery_copy' did not expose the expected visible label; StudioIntegrationTest.kt:1452-1453). Tests run: 23, Failures: 2 per job.
+          NB: raw receipt JSON/binary files live in the emulator diagnostics artifacts (auth to download); the log excerpts below contain the failing receipt/JSON output and the expected/actual page-size lines.'''
+            },
+          ]
 
-OUT.mkdir(exist_ok=True)
-WORK.mkdir(exist_ok=True)
-for spec in SPECS:
-    repo = spec['repo']
-    d = WORK / repo
-    if not (d / '.git').exists():
-        d.mkdir(parents=True, exist_ok=True)
-        sh(['git', 'init', '-q', str(d)])
-        sh(['git', '-C', str(d), 'remote', 'add', 'origin', 'https://github.com/smresponsibilities/%s.git' % repo])
-        sh(['git', '-C', str(d), 'fetch', '-q', '--depth', '1', 'origin', spec['base'], spec['head']])
-    b = Bundle('smresponsibilities/%s PR #%d | https://github.com/smresponsibilities/%s/pull/%d | BASE %s | HEAD %s' % (repo, spec['pr'], repo, spec['pr'], spec['base'], spec['head']))
-    b.push('\n--- CI METADATA ---\n' + spec['meta'])
-    lp = LOGDIR / spec['log']
-    if lp.exists():
-        b.push('\n--- RAW CI LOGS (ci-logs/%s) ---\n' % spec['log'] + lp.read_text(encoding='utf-8'))
-    else:
-        b.dropped.append('ci-logs/' + spec['log'])
-    names = sh(['git', '-C', str(d), 'diff', '--name-status', spec['base'], spec['head']], ok=False).splitlines()
-    lines = [l for l in names if l.strip() and not NOISE.search(l.split('\t')[-1])]
-    if lines:
-        idx = '\n--- CHANGED FILES (non-noise): %d files | git diff --name-status %s %s ---\n' % (len(lines), spec['base'][:10], spec['head'][:10]) + clip('\n'.join(lines), 12000)
-        b.try_push(idx)
-    commit = sh(['git', '-C', str(d), 'log', '-1', '--format=commit %H%nauthor %an%ndate %ad%nsubject %s', '--date=iso', spec['head']], ok=False)
-    b.try_push('\n--- HEAD COMMIT ---\n' + commit)
-    for path in spec['files']:
-        content = sh(['git', '-C', str(d), 'show', spec['head'] + ':' + path], ok=False)
-        if not content:
-            b.dropped.append('missing:' + path)
-            continue
-        block = '\n--- FILE AT HEAD: %s (%d bytes) ---\n' % (path, len(content.encode('utf-8'))) + clip(content, spec['file_cap'])
-        if not b.try_push(block, 2000):
-            b.dropped.append('file:' + path)
-    for pat in spec['diffs']:
-        diff = sh(['git', '-C', str(d), 'diff', '--unified=3', '--no-color', spec['base'], spec['head'], '--', pat], ok=False)
-        if not diff.strip():
-            continue
-        block = '\n--- DIFF %s..%s -- %s (%d bytes) ---\n' % (spec['base'][:10], spec['head'][:10], pat, len(diff.encode('utf-8'))) + clip(diff, spec['diff_cap'])
-        if not b.try_push(block, 1500):
-            b.dropped.append('diff:' + pat)
-    (OUT / spec['out']).write_text(b.text(), encoding='utf-8')
-    print(spec['out'], b.size, 'bytes', 'dropped=' + ','.join(b.dropped[:6]))
+          OUT.mkdir(exist_ok=True)
+          WORK.mkdir(exist_ok=True)
+          for spec in SPECS:
+              repo = spec['repo']
+              d = WORK / repo
+              if not (d / '.git').exists():
+                  d.mkdir(parents=True, exist_ok=True)
+                  sh(['git', 'init', '-q', str(d)])
+                  sh(['git', '-C', str(d), 'remote', 'add', 'origin', 'https://github.com/smresponsibilities/%s.git' % repo])
+                  sh(['git', '-C', str(d), 'fetch', '-q', '--depth', '1', 'origin', spec['base'], spec['head']])
+              b = Bundle('smresponsibilities/%s PR #%d | https://github.com/smresponsibilities/%s/pull/%d | BASE %s | HEAD %s' % (repo, spec['pr'], repo, spec['pr'], spec['base'], spec['head']))
+              b.push('\n--- CI METADATA ---\n' + spec['meta'])
+              lp = LOGDIR / spec['log']
+              if lp.exists():
+                  b.push('\n--- RAW CI LOGS (ci-logs/%s) ---\n' % spec['log'] + lp.read_text(encoding='utf-8'))
+              else:
+                  b.dropped.append('ci-logs/' + spec['log'])
+              names = sh(['git', '-C', str(d), 'diff', '--name-status', spec['base'], spec['head']], ok=False).splitlines()
+              lines = [l for l in names if l.strip() and not NOISE.search(l.split('\t')[-1])]
+              if lines:
+                  idx = '\n--- CHANGED FILES (non-noise): %d files | git diff --name-status %s %s ---\n' % (len(lines), spec['base'][:10], spec['head'][:10]) + clip('\n'.join(lines), 12000)
+                  b.try_push(idx)
+              commit = sh(['git', '-C', str(d), 'log', '-1', '--format=commit %H%nauthor %an%ndate %ad%nsubject %s', '--date=iso', spec['head']], ok=False)
+              b.try_push('\n--- HEAD COMMIT ---\n' + commit)
+              for path in spec['files']:
+                  content = sh(['git', '-C', str(d), 'show', spec['head'] + ':' + path], ok=False)
+                  if not content:
+                      b.dropped.append('missing:' + path)
+                      continue
+                  block = '\n--- FILE AT HEAD: %s (%d bytes) ---\n' % (path, len(content.encode('utf-8'))) + clip(content, spec['file_cap'])
+                  if not b.try_push(block, 2000):
+                      b.dropped.append('file:' + path)
+              for pat in spec['diffs']:
+                  diff = sh(['git', '-C', str(d), 'diff', '--unified=3', '--no-color', spec['base'], spec['head'], '--', pat], ok=False)
+                  if not diff.strip():
+                      continue
+                  block = '\n--- DIFF %s..%s -- %s (%d bytes) ---\n' % (spec['base'][:10], spec['head'][:10], pat, len(diff.encode('utf-8'))) + clip(diff, spec['diff_cap'])
+                  if not b.try_push(block, 1500):
+                      b.dropped.append('diff:' + pat)
+              (OUT / spec['out']).write_text(b.text(), encoding='utf-8')
+              print(spec['out'], b.size, 'bytes', 'dropped=' + ','.join(b.dropped[:6]))
 PYEOF
           python3 build_bundles.py
           gh release create "filtered-${{ github.run_number }}" bundles/1_OmniScrobbler_PR80_filtered.txt bundles/2_Clickless_PR43_filtered.txt bundles/3_AndroidMocks_PR8_filtered.txt --repo smresponsibilities/pr-source-export-text --title "Filtered PR bundles (run ${{ github.run_number }})" --notes "Three filtered text bundles, each under 150 KB." --latest
