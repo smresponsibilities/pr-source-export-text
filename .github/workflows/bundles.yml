@@ -1,5 +1,6 @@
 
 
+
 name: Build filtered bundles
 
 on:
@@ -14,6 +15,8 @@ jobs:
   bundle:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Build three filtered text bundles and publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
