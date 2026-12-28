@@ -1,0 +1,121 @@
+name: Export PR sources
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run export and publish text file
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > export_all_repos_one_txt.py <<'PYEOF'
+          #!/usr/bin/env python3
+          """Export full text source of three GitHub PR heads to ONE UTF-8 text file.
+          Requires: Python 3.9+, git, GitHub network access. No third-party packages.
+          Run: python export_all_repos_one_txt.py
+          Private repositories: authenticate git beforehand (e.g. gh auth login).
+          """
+          import datetime as dt
+          import hashlib
+          import os
+          import pathlib
+          import subprocess
+          import tempfile
+
+          REPOS = [('OmniScrobbler', 80), ('clickless', 43), ('AndroidMocks', 8)]
+          OWNER = 'smresponsibilities'
+          OUTPUT = pathlib.Path('all_three_repositories_full_source.txt').resolve()
+          MAX_BYTES_PER_FILE = 50 * 1024 * 1024
+
+
+          def git(*args, cwd=None):
+              p = subprocess.run(['git', *args], cwd=cwd, text=True, stdout=subprocess.PIPE,
+                                 stderr=subprocess.PIPE, encoding='utf-8', errors='replace')
+              if p.returncode:
+                  raise RuntimeError(f"git {' '.join(args)} failed: {p.stderr.strip()}")
+              return p.stdout.strip()
+
+
+          def export_repo(out, root, name, pr):
+              url = f'https://github.com/{OWNER}/{name}.git'
+              directory = root / name
+              out.write(f'\n\n{"=" * 90}\nREPOSITORY {OWNER}/{name} | PR #{pr}\nURL {url}\n')
+              git('clone', '--quiet', '--no-checkout', url, str(directory))
+              # Fetch exact PR head independently of default branch.
+              git('fetch', '--quiet', 'origin', f'+refs/pull/{pr}/head:refs/remotes/origin/review-pr-{pr}', cwd=directory)
+              sha = git('rev-parse', f'refs/remotes/origin/review-pr-{pr}', cwd=directory)
+              git('checkout', '--quiet', '--detach', sha, cwd=directory)
+              out.write(f'PR_HEAD_SHA {sha}\nCAPTURED_UTC {dt.datetime.now(dt.timezone.utc).isoformat()}\n')
+              paths = git('ls-files', '-z', cwd=directory)
+              # git ls-files -z contains NUL separators; subprocess preserves them.
+              files = sorted(p for p in paths.split('\0') if p)
+              count = 0
+              skipped = 0
+              for rel in files:
+                  p = directory / rel
+                  if not p.is_file() or p.is_symlink():
+                      out.write(f'\n--- SKIPPED NON-REGULAR FILE: {rel} ---\n')
+                      skipped += 1
+                      continue
+                  size = p.stat().st_size
+                  if size > MAX_BYTES_PER_FILE:
+                      out.write(f'\n--- SKIPPED OVERSIZED FILE: {rel} ({size} bytes) ---\n')
+                      skipped += 1
+                      continue
+                  data = p.read_bytes()
+                  if b'\0' in data[:8192]:
+                      out.write(f'\n--- BINARY FILE: {rel} | {size} bytes | SHA256 {hashlib.sha256(data).hexdigest()} ---\n')
+                      skipped += 1
+                      continue
+                  try:
+                      content = data.decode('utf-8')
+                  except UnicodeDecodeError:
+                      out.write(f'\n--- NON-UTF8 FILE: {rel} | {size} bytes | SHA256 {hashlib.sha256(data).hexdigest()} ---\n')
+                      skipped += 1
+                      continue
+                  out.write(f'\n\n{"-" * 90}\nFILE: {name}/{rel}\nSHA256: {hashlib.sha256(data).hexdigest()}\n{"-" * 90}\n')
+                  out.write(content)
+                  if not content.endswith('\n'):
+                      out.write('\n')
+                  count += 1
+              out.write(f'\nEND REPOSITORY: {name} | text files: {count} | non-text/skipped: {skipped}\n')
+              return sha, count, skipped
+
+
+          def main():
+              failures = []
+              with tempfile.TemporaryDirectory(prefix='neon-source-') as temp:
+                  with OUTPUT.open('w', encoding='utf-8', newline='\n') as out:
+                      out.write('FULL SOURCE EXPORT — THREE GITHUB PULL REQUEST HEADS\n')
+                      out.write(f'Generated UTC: {dt.datetime.now(dt.timezone.utc).isoformat()}\n')
+                      out.write('Text source only; binary files represented by paths and SHA256.\n')
+                      for name, pr in REPOS:
+                          print(f'Fetching {name} PR #{pr}...', flush=True)
+                          try:
+                              sha, count, skipped = export_repo(out, pathlib.Path(temp), name, pr)
+                              print(f'  {sha}: {count} text files, {skipped} skipped/binary')
+                          except Exception as exc:
+                              failures.append(name)
+                              out.write(f'\nERROR: {name} PR #{pr}: {exc}\n')
+                              print(f'  ERROR: {exc}')
+                      out.write('\nEXPORT COMPLETE\n')
+                      if failures:
+                          out.write('FAILED REPOSITORIES: ' + ', '.join(failures) + '\n')
+              print(f'Output: {OUTPUT} ({OUTPUT.stat().st_size:,} bytes)')
+              if failures:
+                  raise SystemExit('Incomplete export; check errors and rerun with GitHub access.')
+
+
+          if __name__ == '__main__':
+              main()
+          PYEOF
+          python3 export_all_repos_one_txt.py
+          gh release create "source-export-${{ github.run_number }}" all_three_repositories_full_source.txt --title "Full source export (run ${{ github.run_number }})" --notes "Full UTF-8 text source of the three pull request heads." --latest
