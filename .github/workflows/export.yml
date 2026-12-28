@@ -1,3 +1,4 @@
+
 name: Export PR sources
 
 on:
@@ -118,4 +119,4 @@ jobs:
               main()
           PYEOF
           python3 export_all_repos_one_txt.py
-          gh release create "source-export-${{ github.run_number }}" all_three_repositories_full_source.txt --title "Full source export (run ${{ github.run_number }})" --notes "Full UTF-8 text source of the three pull request heads." --latest
+          gh release create "source-export-${{ github.run_number }}" all_three_repositories_full_source.txt --repo smresponsibilities/pr-source-export-text --title "Full source export (run ${{ github.run_number }})" --notes "Full UTF-8 text source of the three pull request heads." --latest
