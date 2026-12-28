@@ -1,0 +1,108 @@
+=== RAW CI LOG (per-step) — smresponsibilities/clickless PR #43 | head 02f20bec0349315294ac37a5ea3c8b09825bed28 ===
+(NB: ANSI colour codes and leading ISO timestamps stripped; full step text kept)
+
+##### [FAIL] Windows / native 50-control Discover timing | job 161905783995 | run 52347244865 | step 5: Run native Discover and enforce the exact timing receipt #####
+##[group]Run $binary = "$env:RUNNER_TEMP\semantic-discover-bin\clickless.exe"
+$binary = "$env:RUNNER_TEMP\semantic-discover-bin\clickless.exe"
+$hash = (Get-FileHash -LiteralPath $binary -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($hash -cne $env:DISCOVER_FIXTURE_SHA256) { throw 'Wrong native Discover fixture binary' }
+$evidence = "$env:RUNNER_TEMP\semantic-discover-evidence"
+& "$env:GITHUB_WORKSPACE\crates\clickless-cli\tests\fixtures\semantic-interaction.ps1" -Executable $binary -Evidence $evidence -DiscoverOnly -ExpectedSha "$env:GITHUB_SHA"
+python scripts/check_semantic_discover_benchmark.py "$evidence\benchmark-50-controls.json" --cold-readiness "$evidence\discover-cold-readiness.json" --expected-sha "$env:GITHUB_SHA" --expected-binary $hash
+if ($LASTEXITCODE -ne 0) { throw 'Native 50-control Discover gate failed' }
+shell: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.EXE -command ". '{0}'"
+env:
+  CARGO_BUILD_JOBS: 2
+  CARGO_HOME: C:\Users\runneradmin\.cargo
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: always
+  DISCOVER_FIXTURE_SHA256: c96f88a7428a3484d8be6db057b7929209ae4a1d85e505b643e95658136436d5
+##[endgroup]
+Independent UIA point within WinForms control: 512,345 (center 512,345)
+Semantic benchmark sample 1 : visible=549.1222 ms move=34.2726 ms
+Semantic benchmark sample 2 : visible=553.1774 ms move=32.2705 ms
+Semantic benchmark completed 2/20; last stage=await-all-50-pixels; last trace=provider-complete
+Clickless running on Windows. Hold leader key (default CapsLock) to open the grid; tap Left Ctrl for free movement.
+semantic worker stage: auth_us=31423
+semantic worker stage: ipc_kind=1 ipc_us=15919 success=true
+semantic fixture: worker prepared
+semantic fixture: activation accepted
+semantic presentation stage: overlay_show_us=924
+semantic provider metrics: visited=2 child_fetches=1 live_point_calls=1 skipped_missing_runtime_id=0 root_lookup_us=228054 cache_update_us=0 root_attempts=1 traversal_us=88237 live_point_rpc_us=20609 elapsed_us=318002
+semantic worker stage: ipc_kind=2 ipc_us=319164 success=true
+semantic fixture: 1 provider points of 1 candidates
+semantic presentation stage: badge_layout_us=21 frame_cells=2 overflow=0
+semantic presentation stage: overlay_show_us=4879
+semantic fixture: labels presented
+semantic worker stage: ipc_kind=3 ipc_us=18487 success=true
+semantic worker stage: auth_us=22291
+semantic worker stage: ipc_kind=1 ipc_us=11206 success=true
+semantic fixture: worker prepared
+semantic fixture: activation accepted
+semantic presentation stage: overlay_show_us=1444
+semantic provider metrics: visited=51 child_fetches=1 live_point_calls=50 skipped_missing_runtime_id=0 root_lookup_us=24265 cache_update_us=0 root_attempts=1 traversal_us=436371 live_point_rpc_us=292259 elapsed_us=461800
+semantic worker stage: ipc_kind=2 ipc_us=463108 success=true
+semantic fixture: 50 provider points of 50 candidates
+semantic presentation stage: badge_layout_us=47 frame_cells=51 overflow=0
+semantic presentation stage: overlay_show_us=5989
+semantic fixture: labels presented
+semantic worker stage: ipc_kind=3 ipc_us=17751 success=true
+semantic worker stage: auth_us=28479
+semantic worker stage: ipc_kind=1 ipc_us=14573 success=true
+semantic fixture: worker prepared
+semantic fixture: activation accepted
+semantic presentation stage: overlay_show_us=1253
+semantic provider metrics: visited=51 child_fetches=1 live_point_calls=50 skipped_missing_runtime_id=0 root_lookup_us=20989 cache_update_us=0 root_attempts=1 traversal_us=456301 live_point_rpc_us=324163 elapsed_us=478188
+semantic worker stage: ipc_kind=2 ipc_us=479477 success=true
+semantic fixture: 50 provider points of 50 candidates
+semantic presentation stage: badge_layout_us=49 frame_cells=51 overflow=0
+semantic presentation stage: overlay_show_us=5577
+semantic fixture: labels presented
+semantic worker stage: ipc_kind=3 ipc_us=16755 success=true
+semantic worker stage: auth_us=30699
+semantic worker stage: ipc_kind=1 ipc_us=15577 success=true
+semantic fixture: worker prepared
+semantic fixture: activation accepted
+semantic presentation stage: overlay_show_us=1625
+semantic provider metrics: visited=51 child_fetches=1 live_point_calls=50 skipped_missing_runtime_id=0 root_lookup_us=21824 cache_update_us=0 root_attempts=1 traversal_us=472783 live_point_rpc_us=321565 elapsed_us=495596
+semantic worker stage: ipc_kind=2 ipc_us=496446 success=false
+semantic session cancelled: Semantic discovery deadline expired
+semantic presentation stage: overlay_show_us=1053
+Timed out: benchmark sample 3 all 50 badges
+At D:\a\clickless\clickless\crates\clickless-cli\tests\fixtures\semantic-interaction.ps1:80 char:5
++     throw "Timed out: $description"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Timed out: benc...3 all 50 badges:String) [], RuntimeException
+    + FullyQualifiedErrorId : Timed out: benchmark sample 3 all 50 badges
+ 
+##[error]Process completed with exit code 1.
+
+##### [PASS] Windows / native 50-control Discover timing | job 161905783995 | run 52347244865 | step 6: Retain complete or first-failure Discover evidence #####
+##[group]Run actions/upload-artifact@v4
+with:
+  name: windows-semantic-discover
+  path: D:\a\_temp/semantic-discover-evidence
+  if-no-files-found: error
+  compression-level: 6
+  overwrite: false
+  include-hidden-files: false
+env:
+  CARGO_BUILD_JOBS: 2
+  CARGO_HOME: C:\Users\runneradmin\.cargo
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: always
+##[endgroup]
+(node:1236) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+With the provided path, there will be 8 files uploaded
+Artifact name is valid!
+Root directory input is valid!
+Beginning upload of artifact content to blob storage
+(node:1236) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Uploaded bytes 17415
+Finished uploading artifact content to blob storage!
+SHA256 digest of uploaded artifact zip is c6584f271a8c16379a094a8333884753d330d9bc37240f552fb2e5f65cb600ae
+Finalizing artifact upload
+Artifact windows-semantic-discover.zip successfully finalized. Artifact ID 18072747616
+Artifact windows-semantic-discover has been successfully uploaded! Final size is 17415 bytes. Artifact ID is 18072747616
+Artifact download URL: https://github.com/smresponsibilities/clickless/actions/runs/52349838353/artifacts/18072747616
