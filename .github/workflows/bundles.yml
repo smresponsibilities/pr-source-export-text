@@ -1,4 +1,5 @@
 
+
 name: Build filtered bundles
 
 on:
@@ -201,6 +202,6 @@ jobs:
                       b.dropped.append('diff:' + pat)
               (OUT / spec['out']).write_text(b.text(), encoding='utf-8')
               print(spec['out'], b.size, 'bytes', 'dropped=' + ','.join(b.dropped[:6]))
-PYEOF
+          PYEOF
           python3 build_bundles.py
           gh release create "filtered-${{ github.run_number }}" bundles/1_OmniScrobbler_PR80_filtered.txt bundles/2_Clickless_PR43_filtered.txt bundles/3_AndroidMocks_PR8_filtered.txt --repo smresponsibilities/pr-source-export-text --title "Filtered PR bundles (run ${{ github.run_number }})" --notes "Three filtered text bundles, each under 150 KB." --latest
