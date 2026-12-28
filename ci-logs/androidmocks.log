@@ -1,0 +1,299 @@
+=== RAW CI LOG EXCERPTS — smresponsibilities/androidmocks PR #8 | head d62aaa26931f1d2180dea0891a1bf5fcbac1bbdd ===
+(NB: ANSI codes / leading ISO timestamps stripped; step 11 excerpt per candidate-native job: page-size + ABI lines, failure block, end of step)
+
+##### API 26 / PAGESIZE 4096 | job 161928106476 | run 52350784379 | step 11: Run native acceptance for this event (failure) #####
+
+
+ioIntegrationTest
+INSTRUMENTATION_STATUS: current=22
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: numtests=23
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=timelineScrubUsesDisplayedPoseAndDoesNotPolluteUndo
+INSTRUMENTATION_STATUS: class=com.androidmocks.app.StudioIntegrationTest
+INSTRUMENTATION_STATUS: current=23
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: numtests=23
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=timelineScrubUsesDisplayedPoseAndDoesNotPolluteUndo
+INSTRUMENTATION_STATUS: class=com.androidmocks.app.StudioIntegrationTest
+INSTRUMENTATION_STATUS: current=23
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 146.348
+There were 2 failures:
+1) recoveryCopyConfirmedBeforeRotationStaysReviewableWhileItsWriteIsPending(com.androidmocks.app.StudioIntegrationTest)
+java.lang.AssertionError: Compact Studio state 'studio_project_recovery_copy' did not expose the expected visible label: no matching foreground Studio window
+	at com.androidmocks.app.VerifiedStudioTouch.awaitVisibleLabel(VerifiedStudioTouch.kt:141)
+	at com.androidmocks.app.VerifiedStudioTouch.awaitVisibleLabel$default(VerifiedStudioTouch.kt:107)
+	at com.androidmocks.app.StudioIntegrationTest.recoveryCopyConfirmedBeforeRotationStaysReviewableWhileItsWriteIsPending$lambda$0$4(StudioIntegrationTest.kt:1533)
+	at com.androidmocks.app.StudioIntegrationTest.$r8$lambda$tLglPl5nelJ4dtaYvaLgh04z1QQ(Unknown Source:0)
+	at com.androidmocks.app.StudioIntegrationTest$$ExternalSyntheticLambda62.invoke(D8$$SyntheticClass:0)
+	at com.androidmocks.app.StudioIntegrationTest.verifiedStudioWindow(StudioIntegrationTest.kt:2183)
+	at com.androidmocks.app.StudioIntegrationTest.recoveryCopyConfirmedBeforeRotationStaysReviewableWhileItsWriteIsPending(StudioIntegrationTest.kt:1532)
+2) explicitRecoveryCopyOpensFromTheRealReceiptWithoutSavingTheBlockedSource(com.androidmocks.app.StudioIntegrationTest)
+java.lang.AssertionError: Compact Studio state 'studio_project_recovery_copy' did not expose the expected visible label: tagged=1 refreshed=true owner=true visible=true exactLabel=false selected=true
+	at com.androidmocks.app.VerifiedStudioTouch.awaitVisibleLabel(VerifiedStudioTouch.kt:141)
+	at com.androidmocks.app.VerifiedStudioTouch.awaitVisibleLabel$default(VerifiedStudioTouch.kt:107)
+	at com.androidmocks.app.StudioIntegrationTest.explicitRecoveryCopyOpensFromTheRealReceiptWithoutSavingTheBlockedSource$lambda$0$5(StudioIntegrationTest.kt:1453)
+	at com.androidmocks.app.StudioIntegrationTest.$r8$lambda$srXqZXJUcWLrRyk_blPOD1aqHX8(Unknown Source:0)
+	at com.androidmocks.app.StudioIntegrationTest$$ExternalSyntheticLambda102.invoke(D8$$SyntheticClass:0)
+	at com.androidmocks.app.StudioIntegrationTest.verifiedStudioWindow(StudioIntegrationTest.kt:2183)
+	at com.androidmocks.app.StudioIntegrationTest.explicitRecoveryCopyOpensFromTheRealReceiptWithoutSavingTheBlockedSource(StudioIntegrationTest.kt:1452)
+
+FAILURES!!!
+Tests run: 23,  Failures: 2
+
+
+INSTRUMENTATION_CODE: -1
+studio: non-passing, unpaired, or duplicate status -2: ('com.androidmocks.app.StudioIntegrationTest', 'recoveryCopyConfirmedBeforeRotationStaysReviewableWhileItsWriteIsPending')
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stream=
+com.androidmocks.app.ProjectPersistenceTest:
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=confirmationSavesOnlyTrimmedMotionAndLeavesOriginalInProjectBackup
+INSTRUMENTATION_STATUS: class=com.androidmocks.app.ProjectPersistenceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=confirmationSavesOnlyTrimmedMotionAndLeavesOriginalInProjectBackup
+INSTRUMENTATION_STATUS: class=com.androidmocks.app.ProjectPersistenceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=persistOneRetimedMotionAndKeepItsDormantMoveAndOutputRecipe
+INSTRUMENTATION_STATUS: class=com.androidmocks.app.ProjectPersistenceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=persistOneRetimedMotionAndKeepItsDormantMoveAndOutputRecipe
+INSTRUMENTATION_STATUS: class=com.androidmocks.app.ProjectPersistenceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=previewTakePersistsTheStillCameraWithoutReauthoringMotion
+INSTRUMENTATION_STATUS: class=com.androidmocks.app.ProjectPersistenceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: numtests=21
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=previewTakePersistsTheStillCameraWithoutReauthoringMotion
+INSTRUMENTATION_STATUS: class=com.androidmo
+...
+s.app.RecordingFrameSourceTest#cancelledBlockedProviderDoesNotHoldDecoderOrReplaceNewRecording",
+    "com.androidmocks.app.RecordingFrameSourceTest#controllerCancelsOldLoopAndCommitsOnlyExplicitlyInspectedFullSizeStill",
+    "com.androidmocks.app.RecordingFrameSourceTest#fourSecondSixtyFpsLoopRetainsEveryFrameUnderTheFixedBudget",
+    "com.androidmocks.app.RecordingFrameSourceTest#malformedAndCancelledReadLeaveNoNamedOriginal",
+    "com.androidmocks.app.RecordingFrameSourceTest#seekLaterGopAndApplyTheContainerRotationExactlyOnce",
+    "com.androidmocks.app.RecordingFrameSourceTest#singleDecoderReturnsOnlyExactTrimmedMarkersAndCancelsWithoutAPartialLoop",
+    "com.androidmocks.app.ScreenshotRegistryContractTest#restoredAndFreshPhotoResultsAreDispatchedToTheirOwnKey",
+    "com.androidmocks.app.StillFilesRegistryTest#delayedRetiredSelectionCannotClaimTheNewSameFormatBytes",
+    "com.androidmocks.app.StillFilesRegistryTest#directShareWaitsForTopResumedAndRevokedCopyCannotLaunch",
+    "com.androidmocks.app.StillFilesRegistryTest#earlyReturnedFilesGrantWaitsAndCannotPublishIntoAnotherStudio",
+    "com.androidmocks.app.StillFilesRegistryTest#recreatedStudioBlocksFilesAndShareUntilTheBoundProjectActuallyLoads",
+    "com.androidmocks.app.StillFilesRegistryTest#stoppingStudioRetiresShareButKeepsExplicitFilesHandoff",
+    "com.androidmocks.app.StillShareProviderTest#bothStillFormatsUseOnePrivateReadOnlyUri"
+  ]
+}
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.androidmocks.app.StillSystemFilesTest:
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=systemFilesCancelAndScopedCreateNeverOverwriteTheReturnedDocument
+INSTRUMENTATION_STATUS: class=com.androidmocks.app.StillSystemFilesTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: test=systemFilesCancelAndScopedCreateNeverOverwriteTheReturnedDocument
+INSTRUMENTATION_STATUS: class=com.androidmocks.app.StillSystemFilesTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 3.123
+
+OK (1 test)
+
+
+INSTRUMENTATION_CODE: -1
+{
+  "suite": "system-files-destination",
+  "passed": 1,
+  "tests": [
+    "com.androidmocks.app.StillSystemFilesTest#systemFilesCancelAndScopedCreateNeverOverwriteTheReturnedDocument"
+  ]
+}
+Smoke exit status: 1
+##[error]Process completed with exit code 1.
+
+
+##### API 36 / PAGESIZE 4096 | job 161928106619 | run 52350784379 | step 11: Run native acceptance for this event (failure) #####
+expectedPageSizeBytes=4096
+actualPageSizeBytes=4096
+
+sedMotionLookEditsAndHistoryKeepTheExactExportedPose
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.androidmocks.app.StudioIntegrationTest
+INSTRUMENTATION_STATUS: current=23
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=23
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=timelineScrubUsesDisplayedPoseAndDoesNotPolluteUndo
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.androidmocks.app.StudioIntegrationTest
+INSTRUMENTATION_STATUS: current=23
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=23
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=timelineScrubUsesDisplayedPoseAndDoesNotPolluteUndo
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 194.354
+There were 2 failures:
+1) recoveryCopyConfirmedBeforeRotationStaysReviewableWhileItsWriteIsPending(com.androidmocks.app.StudioIntegrationTest)
+java.lang.AssertionError: Compact Studio state 'studio_project_recovery_copy' did not expose the expected visible label: tagged=1 refreshed=true owner=true visible=true exactLabel=false selected=true
+	at com.androidmocks.app.VerifiedStudioTouch.awaitVisibleLabel(VerifiedStudioTouch.kt:141)
+	at com.androidmocks.app.VerifiedStudioTouch.awaitVisibleLabel$default(VerifiedStudioTouch.kt:107)
+	at com.androidmocks.app.StudioIntegrationTest.recoveryCopyConfirmedBeforeRotationStaysReviewableWhileItsWriteIsPending$lambda$0$4(StudioIntegrationTest.kt:1533)
+	at com.androidmocks.app.StudioIntegrationTest.$r8$lambda$tLglPl5nelJ4dtaYvaLgh04z1QQ(Unknown Source:0)
+	at com.androidmocks.app.StudioIntegrationTest$$ExternalSyntheticLambda62.invoke(D8$$SyntheticClass:0)
+	at com.androidmocks.app.StudioIntegrationTest.verifiedStudioWindow(StudioIntegrationTest.kt:2183)
+	at com.androidmocks.app.StudioIntegrationTest.recoveryCopyConfirmedBeforeRotationStaysReviewableWhileItsWriteIsPending(StudioIntegrationTest.kt:1532)
+2) explicitRecoveryCopyOpensFromTheRealReceiptWi
+...
+33000,
+    36000,
+    39000,
+    42000,
+    45000,
+    48000,
+    51000,
+    54000,
+    57000,
+    60000,
+    63000,
+    66000,
+    69000,
+    72000,
+    75000,
+    78000,
+    81000,
+    84000,
+    87000
+  ],
+  "time_base": "1/90000",
+  "timestamp_tolerance_ticks": 0,
+  "sample_dimensions": [
+    360,
+    640
+  ],
+  "distinct_decoded_screen_masks": 30,
+  "changed_start_end_sample_pixels": 13312,
+  "minimum_adjacent_screen_mask_delta": 121,
+  "required_adjacent_screen_mask_delta": 64,
+  "min_magenta_pixels": 14495,
+  "min_cyan_pixels": 15105,
+  "cancellation_rolled_back_real_pending_bytes": 679629,
+  "cancelled_visibility_requests": 0,
+  "confirmed_visible_bytes": 679629,
+  "retry_to_verified_visible_ms": 9975,
+  "private_scratch_clean": true,
+  "original_document_unchanged": true,
+  "synthetic_gallery_row_removed": true
+}
+Smoke exit status: 1
+##[error]Process completed with exit code 1.
+
+
+##### API 36 / PAGESIZE 16384 | job 161928106574 | run 52350784379 | step 11: Run native acceptance for this event (failure) #####
+expectedPageSizeBytes=16384
+actualPageSizeBytes=16384
+
+sedMotionLookEditsAndHistoryKeepTheExactExportedPose
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.androidmocks.app.StudioIntegrationTest
+INSTRUMENTATION_STATUS: current=23
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=23
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=timelineScrubUsesDisplayedPoseAndDoesNotPolluteUndo
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.androidmocks.app.StudioIntegrationTest
+INSTRUMENTATION_STATUS: current=23
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=23
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=timelineScrubUsesDisplayedPoseAndDoesNotPolluteUndo
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 221.453
+There were 2 failures:
+1) recoveryCopyConfirmedBeforeRotationStaysReviewableWhileItsWriteIsPending(com.androidmocks.app.StudioIntegrationTest)
+java.lang.AssertionError: Compact Studio state 'studio_project_recovery_copy' did not expose the expected visible label: tagged=1 refreshed=true owner=true visible=true exactLabel=false selected=true
+	at com.androidmocks.app.VerifiedStudioTouch.awaitVisibleLabel(VerifiedStudioTouch.kt:141)
+	at com.androidmocks.app.VerifiedStudioTouch.awaitVisibleLabel$default(VerifiedStudioTouch.kt:107)
+	at com.androidmocks.app.StudioIntegrationTest.recoveryCopyConfirmedBeforeRotationStaysReviewableWhileItsWriteIsPending$lambda$0$4(StudioIntegrationTest.kt:1533)
+	at com.androidmocks.app.StudioIntegrationTest.$r8$lambda$tLglPl5nelJ4dtaYvaLgh04z1QQ(Unknown Source:0)
+	at com.androidmocks.app.StudioIntegrationTest$$ExternalSyntheticLambda62.invoke(D8$$SyntheticClass:0)
+	at com.androidmocks.app.StudioIntegrationTest.verifiedStudioWindow(StudioIntegrationTest.kt:2183)
+	at com.androidmocks.app.StudioIntegrationTest.recoveryCopyConfirmedBeforeRotationStaysReviewableWhileItsWriteIsPending(StudioIntegrationTest.kt:1532)
+2) explicitRecoveryCopyOpensFromTheRealReceiptWi
+...
+3000,
+    36000,
+    39000,
+    42000,
+    45000,
+    48000,
+    51000,
+    54000,
+    57000,
+    60000,
+    63000,
+    66000,
+    69000,
+    72000,
+    75000,
+    78000,
+    81000,
+    84000,
+    87000
+  ],
+  "time_base": "1/90000",
+  "timestamp_tolerance_ticks": 0,
+  "sample_dimensions": [
+    360,
+    640
+  ],
+  "distinct_decoded_screen_masks": 30,
+  "changed_start_end_sample_pixels": 13312,
+  "minimum_adjacent_screen_mask_delta": 121,
+  "required_adjacent_screen_mask_delta": 64,
+  "min_magenta_pixels": 14495,
+  "min_cyan_pixels": 15105,
+  "cancellation_rolled_back_real_pending_bytes": 679629,
+  "cancelled_visibility_requests": 0,
+  "confirmed_visible_bytes": 679629,
+  "retry_to_verified_visible_ms": 15295,
+  "private_scratch_clean": true,
+  "original_document_unchanged": true,
+  "synthetic_gallery_row_removed": true
+}
+Smoke exit status: 1
+##[error]Process completed with exit code 1.
