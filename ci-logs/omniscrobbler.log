@@ -1,0 +1,576 @@
+=== RAW CI LOGS (per-step) — smresponsibilities/omniscrobbler PR #80 | head 8f915a44896f2e92b5e391085d5962324d8532bc ===
+(NB: ANSI colour codes and leading ISO timestamps stripped; full step text kept)
+
+##### [FAIL] Production Firefox UI / Ubuntu (job 161918047066, run 52350917691) — Exact Firefox ZIP on stock Firefox 140.0 ESR | step 24 #####
+##[group]Run set -euo pipefail
+set -euo pipefail
+sha="$(git rev-parse HEAD)"
+evidence="$GITHUB_WORKSPACE/.output/omni-test/evidence/firefox-ui"
+work="$(mktemp -d "$RUNNER_TEMP/omni-firefox-140.XXXXXXXX")"
+mkdir -p "$evidence" "$work/home" "$work/tmp"
+namespace="omni-firefox-140-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+trap 'sudo ip netns delete "$namespace" 2>/dev/null || true; rm -rf -- "$work"' EXIT
+export GECKODRIVER="${GECKOWEBDRIVER:-/usr/local/share/gecko_driver}/geckodriver"
+test -x "$GECKODRIVER"
+command -v ffmpeg
+python -B tests/browser/firefox_floor_package_test.py
+pnpm lab verify firefox --expected "$sha"
+node scripts/release-verify.mjs --pack firefox .output/firefox-mv3 "$work/extension.zip"
+
+# Immutable official en-US Linux x64 archive and Mozilla's published SHA512SUMS entry.
+archive_url='https://archive.mozilla.org/pub/firefox/releases/140.0esr/linux-x86_64/en-US/firefox-140.0esr.tar.xz'
+archive_sha='2fcc6f719973360d72fd93d8038d86e399dc51f2d473380aa42eb9ff61e61275f6379ed5d4b02ebd7f1a5e55d43853d1d4259ac5cb8afafc7aa102ea758350dd'
+curl --fail --silent --show-error --proto '=https' --connect-timeout 12 --max-time 60 \
+  --output "$work/browser.tar.xz" "$archive_url"
+printf '%s  %s\n' "$archive_sha" "$work/browser.tar.xz" | sha512sum --check --strict
+tar -xJf "$work/browser.tar.xz" -C "$work"
+test -x "$work/firefox/firefox"
+test "$(id -u)" -ne 0
+
+# The historical binary never runs on a networked interface or with root/browser credentials.
+sudo ip netns add "$namespace"
+sudo ip -n "$namespace" link set lo up
+test "$(sudo ip -n "$namespace" -o link show | wc -l)" -eq 1
+test -z "$(sudo ip -n "$namespace" -4 route show default)"
+test -z "$(sudo ip -n "$namespace" -6 route show default)"
+sudo ip netns exec "$namespace" runuser -u "$(id -un)" -- env -i \
+  PATH=/usr/bin:/bin HOME="$work/home" TMPDIR="$work/tmp" \
+  FIREFOX_BINARY="$work/firefox/firefox" GECKODRIVER="$GECKODRIVER" \
+  PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+  MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 SE_AVOID_STATS=true \
+  E2_JOURNEY=video-bfcache EXPECT_LEGACY_DOCUMENT_IDENTITY=1 \
+  E2_EXPECTED_FIREFOX_VERSION=140.0 E2_RELEASE_SOURCE_SHA="$sha" \
+  E2_BUILD_STAMP="$GITHUB_WORKSPACE/.output/omni-test/firefox.json" \
+  E2_FIREFOX_RELEASE_ARCHIVE="$work/extension.zip" \
+  E2_FIREFOX_RELEASE_REPORT="$evidence/stock-140-bfcache.json" \
+  "$RUNNER_TEMP/omni-ui-python/bin/python" tests/browser/manga-release-firefox.py
+jq -e --arg sha "$sha" --arg archive "$archive_sha" --arg url "$archive_url" \
+  'if .sha == $sha and .status == "PASS" and .browserVersion == "140.0" and
+      .documentIdentity == "legacy-attested" and .noCaptureBeforeConsent == true and
+      .sameDocumentAfterConsent == true and .nativeHostRevoked == true and
+      .noCaptureAfterRevocation == true and .queueRows == 0 and .deliveryReceipts == 0
+   then . + {browserArchiveSha512: $archive, browserArchive: $url, network: "loopback-only"}
+   else error("Missing stock Firefox legacy-identity evidence") end' \
+  "$evidence/stock-140-bfcache.json" > "$work/receipt.json"
+mv -T "$work/receipt.json" "$evidence/stock-140-bfcache.json"
+shell: /usr/bin/bash -e {0}
+env:
+  PYTHONDONTWRITEBYTECODE: 1
+  PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+##[endgroup]
+/usr/bin/ffmpeg
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.007s
+
+OK
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+firefox SHA-256 77f702cf63ef73857fe288ed84573fed547e1c467fb8a776e1b277ed35fbb3be
+/home/runner/work/_temp/omni-firefox-140.Ep3MZc53/browser.tar.xz: OK
+{"schema": 1, "status": "FAIL", "scope": "disposable-loopback-only", "browserVersion": "140.0", "video": {"decoded": true, "finiteDuration": true, "focused": true, "rendered": true, "validFixture": true, "visible": true}, "site": {"exactScope": true, "expectedScript": true, "granted": true, "intent": true, "registered": true}, "activity": {"contentErrors": [], "counts": {"backgroundHeartbeat": 0, "contentHeartbeat": 0, "fixtureContentListener": 0, "fixtureStorageRead": 0, "legacyWitnessReceived": 0, "legacyWitnessSent": 0, "mediaSourceMatches": 0, "nativeDocument": 0, "ownSender": 0, "stableDocument": 0, "topFrame": 0}}, "installedScriptParse": "parsed", "backgroundPresent": true, "sha": "8f915a44896f2e92b5e391085d5962324d8532bc", "archiveSha256": "77f702cf63ef73857fe288ed84573fed547e1c467fb8a776e1b277ed35fbb3be", "memberDigest": "8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064", "members": 16, "extensionVersion": "1.0.0"}
+Traceback (most recent call last):
+  File "/home/runner/work/omniscrobbler/omniscrobbler/tests/browser/manga-release-firefox.py", line 634, in <module>
+    first=wait_for_capture(wait.until,snapshot,1,"first-play-on-open-tab")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/omniscrobbler/omniscrobbler/tests/browser/firefox_bfcache_proof.py", line 42, in wait_for_capture
+    return wait(ready, stage)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/omni-ui-python/lib/python3.12/site-packages/selenium/webdriver/support/wait.py", line 121, in until
+    raise TimeoutException(message, screen, stacktrace)
+selenium.common.exceptions.TimeoutException: Message: first-play-on-open-tab
+
+Firefox BFCache first-play-on-open-tab: events=0 durableSessions=0 arbitrationSessions=missing; expected 1 History entries
+##[error]Process completed with exit code 1.
+
+##### [PASS] Capture setup (job 161918047544, run 52350917691) — pnpm lab build firefox | step 6 #####
+##[group]Run pnpm lab build firefox --expected "$(git rev-parse HEAD)"
+pnpm lab build firefox --expected "$(git rev-parse HEAD)"
+shell: /usr/bin/bash -e {0}
+env:
+  PYTHONDONTWRITEBYTECODE: 1
+  PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+##[endgroup]
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs build firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+> omniscrobbler@1.0.0 build:firefox /home/runner/work/omniscrobbler/omniscrobbler
+> wxt build -b firefox
+
+[log] 
+WXT 0.21.4
+[info] Building firefox-mv3 for production with Vite 8.4.0
+[?25l
+⠋ Preparing...[K
+⠋ [1/3] background[K
+⠙ [1/3] background[K
+⠙ [2/3] options, popup[K
+⠹ [2/3] options, popup[K
+⠸ [2/3] options, popup[K
+⠼ [2/3] options, popup[K
+⠴ [2/3] options, popup[K
+⠦ [2/3] options, popup[K
+⠦ [3/3] scrobbler[K
+⠧ [3/3] scrobbler[K
+[K[?25h
+[K[?25h[success] Built extension in 1.746 s
+  ├─ .output/firefox-mv3/manifest.json                   1.01 kB  
+  ├─ .output/firefox-mv3/options.html                    618 B    
+  ├─ .output/firefox-mv3/popup.html                      610 B    
+  ├─ .output/firefox-mv3/background.js                   250.74 kB
+  ├─ .output/firefox-mv3/chunks/appearance-Bf0mIBw4.js   236.75 kB
+  ├─ .output/firefox-mv3/chunks/options-D-sOx1eN.js      484.77 kB
+  ├─ .output/firefox-mv3/chunks/popup-PYhhqfjV.js        60.28 kB 
+  ├─ .output/firefox-mv3/content-scripts/scrobbler.js    103.99 kB
+  ├─ .output/firefox-mv3/assets/appearance-CK08ddGA.css  6.04 kB  
+  ├─ .output/firefox-mv3/assets/options-DHMF7hWd.css     19.09 kB 
+  ├─ .output/firefox-mv3/assets/popup-B-Eq9D43.css       5.54 kB  
+  ├─ .output/firefox-mv3/icon/128.png                    3.07 kB  
+  ├─ .output/firefox-mv3/icon/16.png                     559 B    
+  ├─ .output/firefox-mv3/icon/32.png                     916 B    
+  ├─ .output/firefox-mv3/icon/48.png                     1.33 kB  
+  └─ .output/firefox-mv3/icon/96.png                     2.37 kB  
+Σ Total size: 1.18 MB                                  
+[success] Finished in 1.997 s
+{"status":"PASS","scope":"local-build","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064"}
+
+##### [PASS] Exact installed Firefox consent and local data (job 161918047544, modern Firefox) — Exact Firefox ZIP consent, capture and privacy | step 8 #####
+##[group]Run bash scripts/hosted-firefox-exact-acceptance.sh consent
+bash scripts/hosted-firefox-exact-acceptance.sh consent
+shell: /usr/bin/bash -e {0}
+env:
+  PYTHONDONTWRITEBYTECODE: 1
+  PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+##[endgroup]
+/usr/bin/ffmpeg
+[3736] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+firefox SHA-256 77f702cf63ef73857fe288ed84573fed547e1c467fb8a776e1b277ed35fbb3be
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 pdf-visibility: hidden and clipped buffers excluded, equal spread held, visible page continued the same record, Journal removal worked; zero PDF body storage, ordinary History or delivery
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 private-capture: native Add-ons Manager disallows private use; regular capture preserved; same-origin private playback persisted no history, sessions, queue, or receipts
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 video-bfcache: native Allow; actual Back resumed the original History checkpoint, and Forward kept the deletion, and Revoke stopped new capture without changing History; zero jobs or receipts
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 history-clear-confirmation: two-tab stale scope and late claim both preserved, active claim disabled deletion; fresh keyboard authorization under a filter removed all three local entries, queued job and receipt, closed the linked checkpoint, and preserved unrelated state
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 history-delete-claim: authoritative active claim and stale outcome preserved; fresh keyboard deletion removed only reviewed local occurrence, closed its checkpoint and survived reload
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 thresholds-cross-tab: independent edits and exact fractions kept, conflicting save refused atomically, explicit reload and corrected keyboard save persisted without capture or delivery
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 site-policy-cross-tab: stale save and remove and duplicate creation could not broaden Local only; reviewed changes persisted and the separate port stayed local
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 music-clear-review: late and existing synthetic observations survived stale confirmation and cancel; fresh counted deletion persisted while imported history and capture opt-out stayed intact
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 popup-lookup-policy: real keyboard search, stopped fallback after Local only, explicit fresh search verified both closed proxy controls, zero provider traffic or deliveries
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS exact Firefox 161.0: real Plex fixture completion kept only the durable local row after in-flight routing changed; fresh occurrence reached both closed-proxy controls, no forwarding or delivery
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS exact Firefox 161.0: Now playing respected Local only, and new allowed playback contacted only the opted-in catalog through a closed proxy
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS exact Firefox 161.0: local policy won popup and retry races; History and local match preserved; fresh review could queue only the allowed synthetic account, no transports
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 confirmation-review: stale Not media kept the newer review and made no exclusion; fresh Not media saved only that exclusion; stale unit preserved the draft and fresh re-review applied it; stale MangaDex choice stayed pending until a fresh local-only decision, zero provider traffic
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 cancel-review: trusted keyboard Cancel preserved newer episode and rescheduled delivery; queue-only drift also refused; fresh exact action cancelled only its row despite unrelated changes, zero sends
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+
+##### [PASS] Exact installed Firefox consent and local data (job 161918047544, modern Firefox) — Exact Firefox ZIP Journal, Library, Learning, Sites and History | step 9 #####
+##[group]Run bash scripts/hosted-firefox-exact-acceptance.sh local-data
+bash scripts/hosted-firefox-exact-acceptance.sh local-data
+shell: /usr/bin/bash -e {0}
+env:
+  PYTHONDONTWRITEBYTECODE: 1
+  PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+##[endgroup]
+/usr/bin/ffmpeg
+[9570] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+firefox SHA-256 77f702cf63ef73857fe288ed84573fed547e1c467fb8a776e1b277ed35fbb3be
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 journal-edition-review: stale Undo, Save and Remove preserved newer state; kept draft and deliberate current review enabled fresh Save and Undo; fresh Remove/Undo restored the exact edition, no provider traffic
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 journal-activity-undo: fresh session/link Undo persisted; stale controls and repurposed/relinked targets were rejected; unrelated note, activity and open draft retained; zero provider traffic
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 journal-bulk-review: malformed and stale text/work/edition could not commit, cross-tab drift required Preview again, fresh exact reviewed batches persisted under both intended works, zero provider traffic
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 journal-session-review: trusted submit froze queued fields, newer/deleted targets could not receive a stale session, draft and unrelated activity survived, fresh saves persisted through add-on restart
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 journal-relationship-review: original queued link saved, repurposed and deleted targets failed closed, draft and explicit re-review preserved, stale Unlink/Undo rejected, fresh links and unrelated data survived native restart
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 journal-work-form: queued Add/Edit froze fields, explicit conflict review preserved edits and newer private notes, deleted-work draft recovered without resurrection, new save survived add-on restart
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 journal-progress-intent: native queued mark, audiobook bookmark, observed chapter, and reading bookmark did not write to any automatic fallback; retained drafts, explicit fresh saves, native restart
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 journal-progress-removal: blocked stale removal and stale Undo, preserved new evidence, fresh chapter and bookmark Undo restored exact rows, deliberate new saves survived add-on restart
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 history-edit-review: stale queued numbers and local metadata were refused, drafts kept, explicit re-review applied only the intended edits without delivery
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 alternate-resume-cross-tab: matching-kind checkpoint only; real other-tab deletion retired a loaded source and timestamp, kept the explicit sanitized mapping, and did not navigate or request host access
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 library-history-retire: real History clear retired captured-only titles, links and stale save; saved personal details and both drafts were preserved without granting access or creating a job
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 library-link-review: independent draft, concurrent edit, queued unlink and edition removal, stale/fresh Undo, native add-on restart; one seeded local History row and zero provider traffic
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 library-private-delete-review: native queued single/bulk stale confirmations rejected, newer notes and draft retained, explicit fresh Delete/Clear and Undo, native restart preserved private details and History
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 learning-delete-review: peer completion and newly added lesson proved before queued stale confirmations, fresh/cancel controls preserved unrelated evidence, native restart and no provider traffic
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 learning-draft-recovery: queued single and pasted lesson drafts kept, no automatic retarget, replacement draft protected, explicit transfer did not save, fresh submissions and native restart retained exact saved records
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 sites-first-use-reflow: finder 676.1–708.7px within first 360x760 viewport, 320px reflow and keyboard finder, real YouTube Deny→Allow→revoke, then empty local History
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 manual-history-draft: three keyboard editor switches kept exact drafts, no retargeting or implicit writes, explicit Save/Cancel and native add-on restart preserved exactly three local rows
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 debug-log-privacy: native checkbox withdrawal purged URL material across tabs, reactivation did not revive old paths, new opt-in allowed only the new route, five real JSON downloads remained local
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+PASS installed Firefox 161.0 cleanup-rule-review: stale delete, replacement, reorder and toggle all refused; draft kept, deliberate fresh controls and add-on restart preserved the reviewed chain with no provider traffic
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+
+##### [PASS] Exact installed Firefox consent and local data (job 161918047544, modern Firefox) — Confirm exact Firefox checkout remained unchanged | step 10 #####
+##[group]Run pnpm lab verify firefox --expected "$(git rev-parse HEAD)"
+pnpm lab verify firefox --expected "$(git rev-parse HEAD)"
+shell: /usr/bin/bash -e {0}
+env:
+  PYTHONDONTWRITEBYTECODE: 1
+  PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+##[endgroup]
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify firefox --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"8dbbb5479c98780a2ea29a6176e352f847bdb7d07c0654051ada699814afb064","files":16}
+
+##### [FAIL] Production extension / ubuntu-24.04 (job 161918047663, run 52350917691) — Chromium reloads an exact ZIP without dropping the open player | step 15 #####
+##[group]Run set -euo pipefail
+set -euo pipefail
+candidate="$(git rev-parse HEAD)"
+prior='f119066108b08a86a9a46f39dd4e4f85781953ef'
+evidence="$GITHUB_WORKSPACE/.output/omni-test/evidence/chromium-package-replacement"
+work="$(mktemp -d "$RUNNER_TEMP/omni-chrome-replacement.XXXXXXXX")"
+trap 'git worktree remove "$work/prior" || true; rm -rf -- "$work"' EXIT
+mkdir -p "$evidence" "$work/home" "$work/tmp"
+command -v ffmpeg
+grep -F 'libvpx-vp9' <<< "$(ffmpeg -hide_banner -encoders)"
+node --test scripts/chromium-package-replacement.test.mjs
+python3 -B tests/browser/chromium-zip-stage-test.py
+pnpm lab verify chrome --expected "$candidate"
+node scripts/release-verify.mjs --pack chrome .output/chrome-mv3 "$work/candidate.zip"
+git fetch --no-tags --depth=1 origin "$prior"
+git worktree add --detach "$work/prior" "$prior"
+(
+  cd "$work/prior"
+  pnpm install --frozen-lockfile --offline
+  pnpm lab build chrome --expected "$prior"
+  node scripts/release-verify.mjs --pack chrome .output/chrome-mv3 "$work/prior.zip"
+)
+echo '6ffb343e43f289fa0dbbbf0f909edd53e09e33f57a3ddeb9a9bd0f09a535fd61  prior.zip' |
+  (cd "$work" && sha256sum --check --strict)
+ffmpeg -hide_banner -loglevel error -f lavfi -i color=c=teal:s=160x90:r=5 \
+  -t 80 -an -c:v libvpx-vp9 "$work/fixture.webm"
+export NODE_PATH="$(node -p 'require("node:path").join(process.env.RUNNER_TEMP, "omni-playwright", "node_modules")')"
+chromium="$(node -p 'require("playwright").chromium.executablePath()')"
+test -x "$chromium"
+HOME="$work/home" TMPDIR="$work/tmp" PYTHONDONTWRITEBYTECODE=1 \
+  E2_CHROMIUM_EXECUTABLE="$chromium" E2_JOURNEY=chromium-package-replacement E2_REPLACEMENT_MEDIA="$work/fixture.webm" \
+  E2_EVIDENCE_DIR="$evidence" E2_PRIOR_CHROME_SHA="$prior" \
+  E2_PRIOR_CHROME_ARCHIVE="$work/prior.zip" \
+  E2_PRIOR_CHROME_STAMP="$work/prior/.output/omni-test/chrome.json" \
+  E2_CANDIDATE_CHROME_SHA="$candidate" E2_CANDIDATE_CHROME_ARCHIVE="$work/candidate.zip" \
+  E2_BUILD_STAMP="$GITHUB_WORKSPACE/.output/omni-test/chrome.json" \
+  node tests/browser/e2-chromium.cjs
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+##[endgroup]
+/usr/bin/ffmpeg
+ V....D libvpx-vp9           libvpx VP9 (codec vp9)
+✔ native reload requires a new execution context with the same worker handle (3.104638ms)
+✔ native reload requires a new execution context with a new worker handle (0.924073ms)
+✔ a context restart before the explicit reload cannot satisfy the old-worker control (1.479289ms)
+✔ absent, unrelated, ambiguous or differently owned worker cannot satisfy replacement (1.052956ms)
+✔ only documented execution-context transitions can retry without a failed receipt (0.645783ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.676438
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.005s
+
+OK
+
+> omniscrobbler@1.0.0 lab /home/runner/work/omniscrobbler/omniscrobbler
+> node scripts/omni-test.mjs verify chrome --expected 8f915a44896f2e92b5e391085d5962324d8532bc
+
+{"status":"PASS","scope":"local-artifact-only","sha":"8f915a44896f2e92b5e391085d5962324d8532bc","digest":"2833b6062508c5ba750270b6e2eb39b870a9883baee2752c90d3556227b6687c","files":16}
+chrome SHA-256 0bc761050dc443e5f3c720373dd08fad2f7fcc44e559e504f3b9c66e9fe9f101
+From https://github.com/smresponsibilities/omniscrobbler
+ * branch            f119066108b08a86a9a46f39dd4e4f85781953ef -> FETCH_HEAD
+Preparing worktree (detached HEAD f119066)
+HEAD is now at f119066 Preserve viewing activity across Firefox imports and stale reviews
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +466
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 466, reused 466, downloaded 0, added 466, done
+
+devDependencies:
++ @tsconfig/svelte 5.0.9
++ @wxt-dev/module-svelte 2.0.5
++ fake-indexeddb 6.2.5
++ linkedom 0.18.13
++ oxlint 1.80.0
++ prettier 3.9.6
++ prettier-plugin-svelte 4.1.1
++ svelte 5.56.10
++ svelte-check 4.7.6
++ tslib 2.9.1
++ typescript 6.0.3
++ vite 8.4.0
++ vitest 5.1.2
++ web-ext 10.6.0
++ wxt 0.21.4
+
+> omniscrobbler@1.0.0 postinstall /home/runner/work/_temp/omni-chrome-replacement.qF6Tg4pr/prior
+> wxt prepare
+
+[log] 
+WXT 0.21.4
+[info] Generating types...
+[success] Finished in 771 ms
+Done in 1.7s using pnpm v10.6.5
+
+> omniscrobbler@1.0.0 lab /home/runner/work/_temp/omni-chrome-replacement.qF6Tg4pr/prior
+> node scripts/omni-test.mjs build chrome --expected f119066108b08a86a9a46f39dd4e4f85781953ef
+
+> omniscrobbler@1.0.0 build /home/runner/work/_temp/omni-chrome-replacement.qF6Tg4pr/prior
+> wxt build
+
+[log] 
+WXT 0.21.4
+[info] Building chrome-mv3 for production with Vite 8.4.0
+[?25l
+⠋ Preparing...[K
+⠋ [1/3] background[K
+⠙ [1/3] background[K
+⠙ [2/3] options, popup[K
+⠹ [2/3] options, popup[K
+⠸ [2/3] options, popup[K
+⠼ [2/3] options, popup[K
+⠴ [2/3] options, popup[K
+⠦ [2/3] options, popup[K
+⠦ [3/3] scrobbler[K
+⠧ [3/3] scrobbler[K
+⠇ [3/3] scrobbler[K
+[K[?25h
+[K[?25h[success] Built extension in 1.934 s
+  ├─ .output/chrome-mv3/manifest.json                   993 B    
+  ├─ .output/chrome-mv3/options.html                    618 B    
+  ├─ .output/chrome-mv3/popup.html                      610 B    
+  ├─ .output/chrome-mv3/background.js                   241.32 kB
+  ├─ .output/chrome-mv3/chunks/appearance-BdRnCQXO.js   227.34 kB
+  ├─ .output/chrome-mv3/chunks/options-laNxLMfH.js      441.37 kB
+  ├─ .output/chrome-mv3/chunks/popup-CMm8QzZx.js        56.92 kB 
+  ├─ .output/chrome-mv3/content-scripts/scrobbler.js    102.55 kB
+  ├─ .output/chrome-mv3/assets/appearance-Bybqc_FA.css  5.91 kB  
+  ├─ .output/chrome-mv3/assets/options-Dd707TCS.css     17.52 kB 
+  ├─ .output/chrome-mv3/assets/popup-B-Eq9D43.css       5.54 kB  
+  ├─ .output/chrome-mv3/icon/128.png                    3.07 kB  
+  ├─ .output/chrome-mv3/icon/16.png                     559 B    
+  ├─ .output/chrome-mv3/icon/32.png                     916 B    
+  ├─ .output/chrome-mv3/icon/48.png                     1.33 kB  
+  └─ .output/chrome-mv3/icon/96.png                     2.37 kB  
+Σ Total size: 1.11 MB                                 
+[success] Finished in 2.219 s
+{"status":"PASS","scope":"local-build","sha":"f119066108b08a86a9a46f39dd4e4f85781953ef","digest":"74128efa775eac50d694f152a18a064164bc69fcb58912a4bdb436c23fb46bc9"}
+chrome SHA-256 6ffb343e43f289fa0dbbbf0f909edd53e09e33f57a3ddeb9a9bd0f09a535fd61
+prior.zip: OK
+PASS installed extension asset bytes {"scope":"runtime-served-byte-match","sha":"f119066108b08a86a9a46f39dd4e4f85781953ef","digest":"74128efa775eac50d694f152a18a064164bc69fcb58912a4bdb436c23fb46bc9","version":"1.0.0","files":16}
+SETUP provisioned fixture host grants in Preferences
+PASS installed extension asset bytes {"scope":"runtime-served-byte-match","sha":"f119066108b08a86a9a46f39dd4e4f85781953ef","digest":"74128efa775eac50d694f152a18a064164bc69fcb58912a4bdb436c23fb46bc9","version":"1.0.0","files":16}
+Error: Timed out: native reload replaced the marked worker execution context
+    at until (/home/runner/work/omniscrobbler/omniscrobbler/tests/browser/e2-chromium.cjs:26:9)
+    at async /home/runner/work/omniscrobbler/omniscrobbler/tests/browser/chromium-package-replacement.cjs:272:5
+    at async finishWithoutMasking (/home/runner/work/omniscrobbler/omniscrobbler/tests/browser/ui-run-lifecycle.cjs:62:13)
+    at async run (/home/runner/work/omniscrobbler/omniscrobbler/tests/browser/e2-chromium.cjs:2031:5)
+##[error]Process completed with exit code 1.
+
+##### [FAIL] visual (job 161918046579, run 52350917642) — Compare all options screens and popup | step 10 #####
+##[group]Run export NODE_PATH="$RUNNER_TEMP/omni-visual/node_modules"
+export NODE_PATH="$RUNNER_TEMP/omni-visual/node_modules"
+node candidate/tests/browser/ui-visual.cjs baseline/.output/chrome-mv3 candidate/.output/chrome-mv3 "$RUNNER_TEMP/omni-visual-evidence"
+shell: /usr/bin/bash -e {0}
+env:
+  PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+  VISUAL_BASE_SHA: 8fe151e1ca0899e506669f928a937eef005f5be5
+  VISUAL_CANDIDATE_SHA: 8f915a44896f2e92b5e391085d5962324d8532bc
+##[endgroup]
+{"scope":"same-run PR-base visual comparison","baseSha":"8fe151e1ca0899e506669f928a937eef005f5be5","candidateSha":"8f915a44896f2e92b5e391085d5962324d8532bc","maxRatio":0.005,"results":[{"name":"dark-1280-accounts.png","count":0,"ratio":0,"status":"PASS"},{"name":"dark-1280-history.png","count":29065,"ratio":0.02523003472222222,"status":"FAIL"},{"name":"dark-1280-journal.png","count":947,"ratio":0.00038980176501580613,"status":"PASS"},{"name":"dark-1280-learning.png","count":0,"ratio":0,"status":"PASS"},{"name":"dark-1280-library.png","count":0,"ratio":0,"status":"PASS"},{"name":"dark-1280-preferences.png","status":"FAIL","reason":"dimensions-changed","base":[1280,1953],"candidate":[1280,2034]},{"name":"dark-1280-sites.png","status":"FAIL","reason":"dimensions-changed","base":[1280,1006],"candidate":[1280,1168]},{"name":"dark-1280-stats.png","count":0,"ratio":0,"status":"PASS"},{"name":"dark-360-accounts.png","count":0,"ratio":0,"status":"PASS"},{"name":"dark-360-history.png","count":29228,"ratio":0.09020987654320987,"status":"FAIL"},{"name":"dark-360-journal.png","count":947,"ratio":0.0011573055677763114,"status":"PASS"},{"name":"dark-360-learning.png","count":0,"ratio":0,"status":"PASS"},{"name":"dark-360-library.png","count":0,"ratio":0,"status":"PASS"},{"name":"dark-360-preferences.png","status":"FAIL","reason":"dimensions-changed","base":[360,2541],"candidate":[360,2678]},{"name":"dark-360-sites.png","status":"FAIL","reason":"dimensions-changed","base":[360,1339],"candidate":[360,1567]},{"name":"dark-360-stats.png","count":0,"ratio":0,"status":"PASS"},{"name":"dark-popup.png","count":3241,"ratio":0.01436613475177305,"status":"FAIL"},{"name":"light-1280-accounts.png","count":0,"ratio":0,"status":"PASS"},{"name":"light-1280-history.png","count":29407,"ratio":0.025526909722222223,"status":"FAIL"},{"name":"light-1280-journal.png","count":865,"ratio":0.0003560491306638567,"status":"PASS"},{"name":"light-1280-learning.png","count":0,"ratio":0,"status":"PASS"},{"name":"light-1280-library.png","count":0,"ratio":0,"status":"PASS"},{"name":"light-1280-preferences.png","status":"FAIL","reason":"dimensions-changed","base":[1280,1953],"candidate":[1280,2034]},{"name":"light-1280-sites.png","status":"FAIL","reason":"dimensions-changed","base":[1280,1006],"candidate":[1280,1168]},{"name":"light-1280-stats.png","count":0,"ratio":0,"status":"PASS"},{"name":"light-360-accounts.png","count":0,"ratio":0,"status":"PASS"},{"name":"light-360-history.png","count":21680,"ratio":0.06691358024691359,"status":"FAIL"},{"name":"light-360-journal.png","count":865,"ratio":0.001057095370777729,"status":"PASS"},{"name":"light-360-learning.png","count":0,"ratio":0,"status":"PASS"},{"name":"light-360-library.png","count":0,"ratio":0,"status":"PASS"},{"name":"light-360-preferences.png","status":"FAIL","reason":"dimensions-changed","base":[360,2541],"candidate":[360,2678]},{"name":"light-360-sites.png","status":"FAIL","reason":"dimensions-changed","base":[360,1339],"candidate":[360,1567]},{"name":"light-360-stats.png","count":0,"ratio":0,"status":"PASS"},{"name":"light-popup.png","count":3303,"ratio":0.01464095744680851,"status":"FAIL"}]}
+AssertionError [ERR_ASSERTION]: Visual changes exceed budget
+    at main (/home/runner/work/omniscrobbler/omniscrobbler/candidate/tests/browser/ui-visual.cjs:145:3) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+##[error]Process completed with exit code 1.
